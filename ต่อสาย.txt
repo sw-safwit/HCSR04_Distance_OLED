@@ -1,0 +1,10 @@
+อุปกรณ์	ขา (Pin)		ต่อเข้ากับ NodeMCU
+
+HC-SR04	VCC		5V (หรือ Vin)
+	GND		GND
+	Trig		D5
+	Echo		D6
+OLED 	VCC		3.3V
+	GND		GND
+	SCL		D1
+	SDA		D2

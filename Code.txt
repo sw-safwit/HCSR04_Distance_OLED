@@ -1,0 +1,70 @@
+#include <Wire.h>
+#include <Adafruit_GFX.h>
+#include <Adafruit_SSD1306.h>
+
+// ตั้งค่าจอ OLED
+#define SCREEN_WIDTH 128
+#define SCREEN_HEIGHT 64
+Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, -1);
+
+// ตั้งค่าขา HC-SR04
+const int trigPin = 14;  // D5
+const int echoPin = 12;  // D6
+
+long duration;
+int distance;
+
+void setup() {
+  Serial.begin(115200);
+
+  // เริ่มต้นจอ OLED
+  if (!display.begin(SSD1306_SWITCHCAPVCC, 0x3C)) {  // Address 0x3C ปกติสำหรับจอ 0.96"
+    Serial.println(F("SSD1306 allocation failed"));
+    for (;;)
+      ;
+  }
+
+  pinMode(trigPin, OUTPUT);
+  pinMode(echoPin, INPUT);
+
+  display.clearDisplay();
+  display.setTextColor(WHITE);
+}
+
+void loop() {
+  // ส่งสัญญาณ Ultrasonic
+  digitalWrite(trigPin, LOW);
+  delayMicroseconds(2);
+  digitalWrite(trigPin, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(trigPin, LOW);
+
+  // คำนวณระยะทาง
+  duration = pulseIn(echoPin, HIGH);
+  distance = duration * 0.034 / 2;
+
+  // แสดงผลบนจอ OLED
+  display.clearDisplay();
+  display.setTextSize(1);
+  display.setCursor(0, 0);
+  display.print("Distance Sensor");
+
+  display.setTextSize(3);  // ตัวเลขใหญ่ขึ้น
+  display.setCursor(20, 35);
+
+  if (distance > 0 && distance <= 22) {  
+    display.setTextSize(3);
+    display.print(distance);
+    display.print(" cm");
+  } else if (distance == 0) {
+    display.setTextSize(1);
+    display.print("Reading...");  // กรณีเซนเซอร์อ่านค่าไม่ได้
+  } else {
+    display.setTextSize(1);
+    display.print("Out of Range");
+  }
+
+  display.display();
+
+  delay(200);  // หน่วงเวลาการวัดเล็กน้อย
+}
